@@ -1,0 +1,15 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python validation cache
+__pycache__/
+*.py[cod]
+
+# Logs & temporary exports
+*.log
+tmp/

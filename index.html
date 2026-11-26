@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NonB-Radar · Epigenomik &amp; Yapısal DNA Topoloji Stüdyosu</title>
+  <meta name="description" content="Interactive epigenomics &amp; structural DNA bioinformatics studio for G-Quadruplex (G4Hunter), R-Loop (RLFS), Z-DNA, and Cruciform scanning under transcriptional supercoiling stress." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Editorial Scientific Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="9" fill="#101218" />
+            <path d="M9 12.5C13 9 23 9 27 12.5" stroke="#D97706" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M9 23.5C13 27 23 27 27 23.5" stroke="#E11D48" stroke-width="2.1" stroke-linecap="round" />
+            <polygon points="18,11 24.5,18 18,25 11.5,18" stroke="#FBBF24" stroke-width="1.6" fill="rgba(217,119,6,0.2)" />
+            <circle cx="18" cy="18" r="2.3" fill="#F8F7F4" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>NonB-Radar</h1>
+            <span class="header-pill" data-i18n="headerBadge">G4Hunter · RLFS · Z-DNA · Haçvari (Cruciform)</span>
+          </div>
+          <p class="brand-sub" data-i18n="brandSubtitle">Epigenomik &amp; Yapısal DNA Topoloji Stüdyosu</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnCustomInput" type="button" class="btn btn-secondary">
+          <span class="btn-icon" aria-hidden="true">＋</span>
+          <span data-i18n="customInputBtn">Özel FASTA / Dizi Gir</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btnExportToggle" type="button" class="btn btn-secondary" aria-expanded="false" aria-haspopup="true">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span data-i18n="exportBtn">Dışa Aktar</span>
+          </button>
+          <div id="exportMenu" class="dropdown-menu" role="menu">
+            <button type="button" data-export="bed" role="menuitem">
+              <span class="ext-tag">.bed</span>
+              <span data-i18n="exportBed">Genomik Aralıklar (.bed)</span>
+            </button>
+            <button type="button" data-export="csv" role="menuitem">
+              <span class="ext-tag">.csv</span>
+              <span data-i18n="exportCsv">Baz Bazlı Profil Tablosu (.csv)</span>
+            </button>
+            <button type="button" data-export="json" role="menuitem">
+              <span class="ext-tag">.json</span>
+              <span data-i18n="exportJson">Tam Biyofiziksel Rapor (.json)</span>
+            </button>
+            <button type="button" data-export="fasta" role="menuitem">
+              <span class="ext-tag">.fasta</span>
+              <span data-i18n="exportFasta">Aktif DNA Dizisi (.fasta)</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="langToggle" type="button" class="btn btn-lang" aria-label="Toggle Language">TR / EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Preset Selector & Locus Context Strip -->
+    <section class="card locus-bar" aria-label="Genomic Locus Selection">
+      <div class="locus-select-group">
+        <label for="presetSelect" class="field-label" data-i18n="presetLabel">Genomik Lokus Ön Ayarı</label>
+        <select id="presetSelect" class="select-input"></select>
+      </div>
+      <div class="locus-meta-group">
+        <div id="presetLocusMeta" class="locus-coord mono">chr8:127,735,910–127,736,197 (hg38) · 288 nt</div>
+        <p id="presetDesc" class="locus-desc"></p>
+      </div>
+    </section>
+
+    <!-- 4 Crisp KPI Instrument Cards -->
+    <section class="kpi-grid" aria-label="Biophysical Summary Metrics">
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiTotalLabel">Toplam Non-B Yapı</span>
+          <span id="kpiTotalBadge" class="kpi-badge badge-amber">0 aktif</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiTotalValue" class="kpi-value mono">0</span>
+          <span class="kpi-unit" data-i18n="kpiTotalUnit">motif</span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiG4Label">Tepe G4Hunter Skoru</span>
+          <span id="kpiG4Badge" class="kpi-badge badge-gold">+ Zincir</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiG4Value" class="kpi-value mono">0.00</span>
+          <span class="kpi-unit mono">w=25</span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiRiskLabel">Replikasyon Çatalı Duraklama Riski</span>
+          <span id="kpiRiskBadge" class="kpi-badge badge-crimson">Yüksek</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiRiskValue" class="kpi-value mono">0</span>
+          <span class="kpi-unit mono">/ 100</span>
+        </div>
+        <div class="risk-meter-track">
+          <div id="kpiRiskBar" class="risk-meter-fill" style="width: 0%;"></div>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label" data-i18n="kpiDomLabel">Dominant Topoloji</span>
+          <span id="kpiDomBadge" class="kpi-badge badge-neutral">0%</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiDomValue" class="kpi-value kpi-value-text">G4</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Live 60 FPS Molecular Topology Canvas Stage (#101218) -->
+    <section class="card stage-card" aria-label="Molecular Topology Visualizer">
+      <div class="stage-header">
+        <div>
+          <h2 class="section-title" data-i18n="stageTitle">Canlı Non-B DNA Moleküler Topoloji Sahnesi</h2>
+          <p class="section-sub" data-i18n="stageSubtitle">RNAPII transkripsiyon gerilimi altında B-DNA → Non-B yapısal ekstrüzyon fiziği</p>
+        </div>
+        <div class="stage-controls-right">
+          <div class="stage-legend" aria-label="Topology Color Legend">
+            <span class="legend-chip"><i class="swatch" style="background:#D97706"></i><span data-i18n="classG4Short">G4</span></span>
+            <span class="legend-chip"><i class="swatch" style="background:#E11D48"></i><span data-i18n="classRLoopShort">R-Loop</span></span>
+            <span class="legend-chip"><i class="swatch" style="background:#7C3AED"></i><span data-i18n="classZDNAShort">Z-DNA</span></span>
+            <span class="legend-chip"><i class="swatch" style="background:#0D9488"></i><span data-i18n="classCruciformShort">Haçvari</span></span>
+          </div>
+          <button id="btnPlayPause" type="button" class="btn btn-dark-ghost">❚❚ Duraklat</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage-wrap dark-stage">
+        <canvas id="topologyCanvas" aria-label="Animated Non-B DNA Molecular Topology"></canvas>
+        <div id="topologyTooltip" class="canvas-tooltip tooltip-dark" role="tooltip"></div>
+      </div>
+
+      <div class="stage-footer">
+        <span class="rnap-indicator"><span class="pulse-dot"></span><span data-i18n="stageRnapLabel">RNAPII Aktif</span></span>
+        <span class="stage-hint" data-i18n="stageHint">İncelemek için herhangi bir Non-B yapının üzerine gelin veya tıklayın</span>
+      </div>
+    </section>
+
+    <!-- Primary Workbench Grid: Synchronized Tracks (Left) + Biophysical Controls & Inspector (Right) -->
+    <section class="workbench-grid">
+      <!-- Multi-Track Genomic Profile Canvas -->
+      <div class="card tracks-card">
+        <div class="card-header-inline">
+          <div>
+            <h2 class="section-title" data-i18n="tracksTitle">Senkronize Çoklu-İz Genomik Profili</h2>
+            <p class="section-sub" data-i18n="tracksSubtitle">İz 1: G4Hunter (-4..+4) · İz 2: GC-Skew &amp; Z-DNA / Haçvari Sinyali · İz 3: Non-B Mimari Haritası</p>
+          </div>
+        </div>
+        <div class="canvas-stage-wrap light-stage">
+          <canvas id="tracksCanvas" aria-label="Synchronized Multi-Track Genomic Signal Profile"></canvas>
+          <div id="tracksTooltip" class="canvas-tooltip tooltip-light" role="tooltip"></div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Controls + Thermodynamic Motif Inspector -->
+      <div class="workbench-side">
+        <section class="card controls-card">
+          <h2 class="section-title" data-i18n="controlsTitle">Biyofiziksel Parametreler &amp; Pertürbasyon</h2>
+
+          <!-- Superhelical Tension (sigma) Slider -->
+          <div class="control-block">
+            <div class="control-label-row">
+              <label for="sigmaSlider" class="control-label" data-i18n="sigmaLabel" data-i18n-title="sigmaTooltip">Süperhelikal Gerilim (σ)</label>
+              <span id="sigmaValue" class="mono control-val">-0.055</span>
+            </div>
+            <input id="sigmaSlider" type="range" min="-0.100" max="0.000" step="0.005" value="-0.055" class="range-slider range-sigma" />
+            <div class="slider-scale-row">
+              <span class="mono">-0.100</span>
+              <span id="sigmaStateBadge" class="mini-badge badge-amber">Yüksek Torsiyonel Stres</span>
+              <span class="mono">0.000</span>
+            </div>
+          </div>
+
+          <!-- G4Hunter Threshold Slider -->
+          <div class="control-block">
+            <div class="control-label-row">
+              <label for="g4ThreshSlider" class="control-label" data-i18n="g4ThreshLabel" data-i18n-title="g4ThreshTooltip">G4Hunter Eşiği (|Skor|)</label>
+              <span id="g4ThreshValue" class="mono control-val">1.20</span>
+            </div>
+            <input id="g4ThreshSlider" type="range" min="0.80" max="2.00" step="0.05" value="1.20" class="range-slider range-g4" />
+            <div class="slider-scale-row mono">
+              <span>0.80</span>
+              <span>1.20</span>
+              <span>2.00</span>
+            </div>
+          </div>
+
+          <!-- Active Topology Class Toggles -->
+          <div class="control-block">
+            <span class="control-label" data-i18n="filterLabel">Aktif Topoloji Sınıfları</span>
+            <div class="class-filter-grid">
+              <button type="button" class="class-filter-btn active" data-class="G4" aria-pressed="true" style="--cls-accent:#D97706">
+                <span class="filter-dot"></span><span data-i18n="classG4Short">G4</span>
+              </button>
+              <button type="button" class="class-filter-btn active" data-class="RLOOP" aria-pressed="true" style="--cls-accent:#E11D48">
+                <span class="filter-dot"></span><span data-i18n="classRLoopShort">R-Loop</span>
+              </button>
+              <button type="button" class="class-filter-btn active" data-class="ZDNA" aria-pressed="true" style="--cls-accent:#7C3AED">
+                <span class="filter-dot"></span><span data-i18n="classZDNAShort">Z-DNA</span>
+              </button>
+              <button type="button" class="class-filter-btn active" data-class="CRUCIFORM" aria-pressed="true" style="--cls-accent:#0D9488">
+                <span class="filter-dot"></span><span data-i18n="classCruciformShort">Haçvari</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- One-Click Hotspot Stabilizer & Reset -->
+          <div class="perturb-actions">
+            <button id="btnDisrupt" type="button" class="btn btn-primary-gold" data-i18n="btnDisrupt">Hotspotları Boz (Mutasyon Testi)</button>
+            <button id="btnReset" type="button" class="btn btn-outline" disabled data-i18n="btnReset">Orijinale Dön</button>
+          </div>
+
+          <!-- Before / After Mutation Delta Summary -->
+          <div id="mutationDeltaBanner" class="delta-banner" aria-live="polite"></div>
+        </section>
+
+        <!-- Selected Motif Thermodynamic Inspector -->
+        <section class="card inspector-card">
+          <h2 class="section-title" data-i18n="inspectorTitle">Seçili Motif Termodinamik İnceleyici</h2>
+          <div id="inspectorBody" class="inspector-body"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Detected Non-B DNA Motifs Table -->
+    <section class="card table-card">
+      <div class="card-header-inline">
+        <h2 class="section-title" data-i18n="tableTitle">Tespit Edilen Non-B DNA Motifleri</h2>
+        <span id="motifTableCount" class="mono count-pill">0 yapı</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-i18n="colType">Topoloji</th>
+              <th data-i18n="colRange">Konum (bp)</th>
+              <th data-i18n="colLen">Uzunluk</th>
+              <th data-i18n="colStrand">Zincir</th>
+              <th data-i18n="colScore">Skor</th>
+              <th data-i18n="colProb">Ekstrüzyon P</th>
+              <th data-i18n="colDetail">Yapısal Özellik</th>
+            </tr>
+          </thead>
+          <tbody id="motifTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Base-Resolution Sequence Viewer (Click to Mutate) -->
+    <section class="card sequence-card">
+      <div class="card-header-inline seq-header">
+        <div>
+          <h2 class="section-title" data-i18n="seqTitle">İnteraktif Baz-Çözünürlüklü Dizi Görüntüleyici</h2>
+          <p class="section-sub" data-i18n="seqSubtitle">Canlı mutasyon testi yapmak için herhangi bir nükleotide tıklayın (A → C → G → T döngüsü)</p>
+        </div>
+        <div class="seq-meta-badges">
+          <span id="seqMutCountBadge" class="mut-count-pill mono"></span>
+          <span class="seq-legend-item"><i class="nt-sample nt-g4">G</i><span data-i18n="classG4Short">G4</span></span>
+          <span class="seq-legend-item"><i class="nt-sample nt-rloop">G</i><span data-i18n="classRLoopShort">R-Loop</span></span>
+          <span class="seq-legend-item"><i class="nt-sample nt-zdna">C</i><span data-i18n="classZDNAShort">Z-DNA</span></span>
+          <span class="seq-legend-item"><i class="nt-sample nt-cruciform">A</i><span data-i18n="classCruciformShort">Haçvari</span></span>
+          <span class="seq-legend-item"><i class="nt-sample nt-mutated">A</i><span data-i18n="seqLegendMut">Mutasyonlu</span></span>
+        </div>
+      </div>
+      <div id="sequenceGrid" class="sequence-grid" role="region" aria-label="Interactive Nucleotide Sequence"></div>
+    </section>
+
+    <!-- Concise Scientific Methodology & Literature References -->
+    <section class="card methodology-card">
+      <div class="method-header">
+        <h2 class="section-title" data-i18n="methodTitle">Biyofiziksel Metodoloji &amp; Literatür Referansları</h2>
+        <p class="method-intro" data-i18n="methodIntro"></p>
+      </div>
+
+      <div class="method-grid">
+        <article class="method-item" style="--m-accent:#D97706">
+          <h3 data-i18n="methodG4Title">1. G4Hunter Kayan Pencere Algoritması</h3>
+          <p data-i18n="methodG4Body"></p>
+        </article>
+        <article class="method-item" style="--m-accent:#E11D48">
+          <h3 data-i18n="methodRLTitle">2. R-Loop Oluşturan Dizi (RLFS) &amp; GC-Skew</h3>
+          <p data-i18n="methodRLBody"></p>
+        </article>
+        <article class="method-item" style="--m-accent:#7C3AED">
+          <h3 data-i18n="methodZTitle">3. Z-DNA Alternatif Pürin–Pirimidin (RY)n Tarayıcısı</h3>
+          <p data-i18n="methodZBody"></p>
+        </article>
+        <article class="method-item" style="--m-accent:#0D9488">
+          <h3 data-i18n="methodCrTitle">4. Haçvari (Cruciform) &amp; Süperhelikal Termodinamik (σ)</h3>
+          <p data-i18n="methodCrBody"></p>
+        </article>
+      </div>
+
+      <div class="refs-box">
+        <h3 class="refs-title" data-i18n="refsTitle">Temel Kaynaklar</h3>
+        <ol class="refs-list">
+          <li>Bedrat A, Lacroix L, Mergny JL. <em>Re-evaluation of G-quadruplex propensity with G4Hunter.</em> <strong>Nucleic Acids Research</strong>. 2016;44(4):1746–1759.</li>
+          <li>Ginno PA, Lott PL, Christensen HC, Korf I, Chédin F. <em>R-loop formation is a distinctive characteristic of unmethylated human CpG island promoters.</em> <strong>Molecular Cell</strong>. 2012;45(6):814–825.</li>
+          <li>Georgakopoulos-Soares I, Morganella S, Jain N, Hemberg M, Nik-Zainal S. <em>Noncanonical secondary structures arising from non-B DNA motifs are determinants of mutagenesis.</em> <strong>Genome Research</strong>. 2018;28(9):1264–1271.</li>
+          <li>Brázda V, Laister RC, Jagelská EB, Arrowsmith C. <em>Cruciform structures are a common DNA feature important for regulating biological processes.</em> <strong>BMC Molecular Biology</strong>. 2011;12:33.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><strong>NonB-Radar</strong> · <span data-i18n="footerNote"></span></span>
+      <div class="footer-links">
+        <a href="https://github.com/sefayilmaz-bio/nonbdna" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://sefayilmaz-bio.github.io/nonbdna/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom FASTA / Sequence Input Modal -->
+  <div id="customModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitleHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitleHeading" data-i18n="modalTitle">Özel DNA Dizisi / FASTA Analizi</h2>
+        <button id="btnModalClose" type="button" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc" data-i18n="modalDesc"></p>
+
+      <div class="modal-field">
+        <label for="modalTitleInput" class="field-label" data-i18n="modalNameLabel">Lokus Başlığı</label>
+        <input id="modalTitleInput" type="text" class="text-input" data-i18n-placeholder="modalNamePlaceholder" />
+      </div>
+
+      <div class="modal-field">
+        <div class="modal-field-row">
+          <label for="modalSeqInput" class="field-label" data-i18n="modalSeqLabel">DNA Dizisi</label>
+          <button id="btnModalSample" type="button" class="btn-link" data-i18n="modalSampleBtn">Örnek Hibrid Dizi Doldur</button>
+        </div>
+        <textarea id="modalSeqInput" rows="7" class="textarea-input mono" spellcheck="false" data-i18n-placeholder="modalSeqPlaceholder"></textarea>
+      </div>
+
+      <div id="modalError" class="modal-error" role="alert"></div>
+
+      <div class="modal-foot">
+        <button id="btnModalCancel" type="button" class="btn btn-outline" data-i18n="modalCancel">İptal</button>
+        <button id="btnModalAnalyze" type="button" class="btn btn-primary-gold" data-i18n="modalAnalyze">Analiz Et ve Tara</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
